@@ -57,6 +57,14 @@
 
   .eyebrow{ font-family: var(--font-ui); font-weight:700; letter-spacing:.14em; text-transform:uppercase; color: var(--clr-coral); font-size:.8rem; }
 
+  .hero-highlight{
+    display: inline-block;
+    background-image: url("images/orange-undermark.svg");
+    background-position: center bottom;
+    background-repeat: no-repeat;
+    background-size: 200% auto;
+  }
+
   /* focus visibility for accessibility */
   a:focus-visible, button:focus-visible, input:focus-visible{
     outline: 3px solid var(--clr-purple); outline-offset: 2px; border-radius: 4px;
@@ -229,7 +237,7 @@
   <div class="container relative grid lg:grid-cols-2 gap-12 items-center">
     <div class="reveal">
       <p class="eyebrow mb-5">Best destinations around the world</p>
-      <h1 class="text-5xl md:text-6xl font-bold leading-[1.08] mb-6">Travel, enjoy<br>and live a new<br>and full life</h1>
+      <h1 class="text-5xl md:text-6xl font-bold leading-[1.08] mb-6">Travel, <span class="hero-highlight">enjoy</span><br>and live a new<br>and full life</h1>
       <p class="max-w-md mb-9 text-[16px] leading-[1.9]">Built for wanderers who plan far ahead and dreamers who book on a whim — Voyage turns "someday" into a dated itinerary in a few taps.</p>
       <div class="flex items-center gap-8 flex-wrap">
         <button id="findOutMoreBtn" class="btn-primary text-white font-ui font-medium px-8 py-4 rounded-[10px] transition">Find out more</button>
