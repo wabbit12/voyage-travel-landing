@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voyage — Travel, enjoy and live a new and full life</title>
+<link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+<link rel="shortcut icon" href="images/favicon.svg">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Volkhov:ital,wght@0,400;0,700;1,400&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* ===== Design tokens pulled from the Figma file ===== */
+    --clr-purple: #8A79DF;
+    --clr-indigo: #4152CA;
+    --clr-yellow: #F0BB1F;
+    --clr-yellow-deep: #F1A501;
+    --clr-orange: #F15A2B;
+    --clr-coral: #DF6951;
+    --clr-coral-2: #FF7152;
+    --clr-teal: #006380;
+    --clr-lavender: #DFD7F9;
+    --clr-text: #5E6282;
+    --clr-text-2: #84829A;
+    --clr-heading-1: #181E4B;
+    --clr-heading-2: #14183E;
+    --clr-heading-3: #1E1D4C;
+    --clr-border: #F7F7F7;
+    --clr-chip: #FFF1DA;
+    --clr-track: #F5F5F5;
+    --clr-ink: #212832;
+
+    /* ===== Layout tokens ===== */
+    --container: 1180px;
+    --section-y: clamp(64px, 8vw, 128px);
+    --gap-lg: clamp(24px, 4vw, 56px);
+    --radius-lg: 24px;
+    --radius-md: 16px;
+    --radius-sm: 10px;
+    --font-display: 'Volkhov', serif;
+    --font-body: 'Poppins', sans-serif;
+    --font-ui: 'Manrope', sans-serif;
+  }
+
+  *{ scroll-behavior: smooth; }
+  body{ font-family: var(--font-body); color: var(--clr-text); }
+  h1,h2,h3, .display{ font-family: var(--font-display); color: var(--clr-heading-2); }
+  .font-ui{ font-family: var(--font-ui); }
+
+  .container{ max-width: var(--container); margin-inline:auto; padding-inline: 24px; }
+  .section{ padding-block: var(--section-y); }
+
+  @media (max-width: 1023px){
+    .container{ padding-inline: 20px; }
+  }
+
+  .eyebrow{ font-family: var(--font-ui); font-weight:700; letter-spacing:.14em; text-transform:uppercase; color: var(--clr-coral); font-size:.8rem; }
+
+  /* focus visibility for accessibility */
+  a:focus-visible, button:focus-visible, input:focus-visible{
+    outline: 3px solid var(--clr-purple); outline-offset: 2px; border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation: none !important; transition: none !important; }
+  }
+
+  .reveal{ opacity:0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in{ opacity:1; transform: translateY(0); }
+
+  .btn-primary{
+    background: var(--clr-yellow-deep);
+    box-shadow: 0 20px 35px rgba(241,165,1,0.25);
+  }
+  .btn-primary:hover{ filter: brightness(1.05); transform: translateY(-2px); box-shadow: 0 24px 40px rgba(241,165,1,0.32); }
+
+  .card-shadow{ box-shadow: 0px 40px 60px rgba(20,24,62,0.06), 0px 8px 20px rgba(20,24,62,0.04); }
+
+  .cat-card{
+    transition: transform .35s ease, box-shadow .35s ease, background-color .35s ease, color .35s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 260px;
+    background: transparent;
+    box-shadow: none;
+  }
+  .cat-card:hover{
+    transform: translateY(-6px);
+    background: #fff;
+    box-shadow: 0 24px 45px rgba(20,24,62,0.09);
+  }
+
+  .dest-card img{ transition: transform .5s ease; }
+  .dest-card:hover img{ transform: scale(1.06); }
+
+  .dot{ width:8px; height:8px; border-radius:999px; background:#E3E1F0; transition: all .3s ease; }
+  .dot.active{ background: var(--clr-purple); height:24px; width:8px; }
+
+  .marquee-track{ animation: scroll-left 28s linear infinite; }
+  .marquee-track:hover{ animation-play-state: paused; }
+  @keyframes scroll-left{
+    from{ transform: translateX(0); }
+    to{ transform: translateX(-50%); }
+  }
+
+  .mobile-menu{
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-8px);
+    transition: all .25s ease;
+  }
+  .mobile-menu.open{
+    max-height: 320px;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .service-icon{
+    width: 112px;
+    height: 112px;
+    border-radius: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: var(--clr-heading-3);
+    box-shadow: none;
+    margin-bottom: 1.25rem;
+  }
+  .service-icon img,
+  .service-icon svg{ width: 64px; height: 64px; object-fit: contain; }
+
+  .trip-meta-badge{
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #F5F6FA;
+    color: var(--clr-heading-3);
+  }
+  .trip-meta-badge svg{ width: 16px; height: 16px; }
+
+  .app-badge{
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 48px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    width: 100%;
+    max-width: 188px;
+    font-family: var(--font-ui);
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .app-badge:hover{ transform: translateY(-1px); box-shadow: 0 10px 20px rgba(8,8,9,0.12); }
+  .app-badge svg{ flex-shrink: 0; }
+  .app-badge--play{ background: white; color: #080809; border: 1px solid #E9E9F0; }
+  .app-badge--apple{ background: #080809; color: white; border: 1px solid rgba(255,255,255,0.15); }
+  .app-badge .label{ font-size: .68rem; line-height: 1.1; opacity: .8; }
+  .app-badge .title{ font-size: .9rem; font-weight: 600; line-height: 1.1; }
+
+  .nav-link{ position:relative; }
+  .nav-link::after{
+    content:''; position:absolute; left:0; bottom:-6px; width:0; height:2px; background: var(--clr-coral);
+    transition: width .25s ease;
+  }
+  .nav-link:hover::after, .nav-link.active::after{ width:100%; }
+
+  #toTop{ transition: opacity .3s ease, transform .3s ease; }
+</style>
+</head>
+<body class="bg-white antialiased">
+
+<!-- ============ NAV ============ -->
+<header id="siteNav" class="fixed top-0 inset-x-0 z-50 transition-all duration-300">
+  <div class="container flex items-center justify-between py-5">
+    <a href="#top" class="flex items-center gap-2">
+      <span class="display text-2xl font-bold" style="color: var(--clr-heading-1)">Voyage<span style="color: var(--clr-coral)">.</span></span>
+    </a>
+
+    <nav class="hidden lg:flex items-center gap-9 font-ui text-[15px]" style="color: var(--clr-ink)">
+      <a href="#services" class="nav-link">Flights</a>
+      <a href="#destinations" class="nav-link">Destinations</a>
+      <a href="#booking" class="nav-link">Hotels</a>
+      <a href="#testimonials" class="nav-link">Bookings</a>
+    </nav>
+
+    <div class="hidden lg:flex items-center gap-5 font-ui text-[15px]" style="color: var(--clr-ink)">
+      <a href="#" class="nav-link">Login</a>
+      <a href="#subscribe" class="px-5 py-2.5 rounded-[8px] border transition hover:bg-[var(--clr-ink)] hover:text-white" style="border-color: var(--clr-ink)">Sign up</a>
+    </div>
+
+    <button id="menuBtn" aria-label="Toggle menu" aria-expanded="false" class="lg:hidden flex flex-col gap-1.5 p-2">
+      <span class="block w-6 h-0.5 bg-[var(--clr-ink)]"></span>
+      <span class="block w-6 h-0.5 bg-[var(--clr-ink)]"></span>
+      <span class="block w-6 h-0.5 bg-[var(--clr-ink)]"></span>
+    </button>
+  </div>
+
+  <div id="mobileMenu" class="mobile-menu lg:hidden bg-white border-t border-[var(--clr-border)] shadow-lg">
+    <div class="container py-6 flex flex-col gap-4 font-ui">
+      <a href="#destinations" class="py-1">Destinations</a>
+      <a href="#services" class="py-1">Flights</a>
+      <a href="#booking" class="py-1">Hotels</a>
+      <a href="#testimonials" class="py-1">Bookings</a>
+      <a href="#" class="py-1">Login</a>
+      <a href="#subscribe" class="mt-2 text-center px-5 py-2.5 rounded-[8px] border" style="border-color: var(--clr-ink)">Sign up</a>
+    </div>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section id="top" class="relative overflow-hidden pt-24 pb-16 sm:pt-32 lg:pt-40 sm:pb-24" style="background: radial-gradient(circle at 80% 0%, #FBF2E1 0%, #FFFFFF 55%);">
+  <div class="absolute -top-24 -right-24 w-[520px] h-[520px] rounded-full opacity-40 blur-3xl" style="background: var(--clr-lavender)"></div>
+  <div class="container relative grid lg:grid-cols-2 gap-12 items-center">
+    <div class="reveal">
+      <p class="eyebrow mb-5">Best destinations around the world</p>
+      <h1 class="text-5xl md:text-6xl font-bold leading-[1.08] mb-6">Travel, enjoy<br>and live a new<br>and full life</h1>
+      <p class="max-w-md mb-9 text-[16px] leading-[1.9]">Built for wanderers who plan far ahead and dreamers who book on a whim — Voyage turns "someday" into a dated itinerary in a few taps.</p>
+      <div class="flex items-center gap-8 flex-wrap">
+        <button id="findOutMoreBtn" class="btn-primary text-white font-ui font-medium px-8 py-4 rounded-[10px] transition">Find out more</button>
+        <button id="playDemoBtn" class="flex items-center gap-3 group">
+          <span class="w-13 h-13 rounded-full flex items-center justify-center transition group-hover:scale-110" style="width:52px;height:52px; background: var(--clr-coral); box-shadow: 0 10px 30px rgba(223,105,81,0.25);">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 1.5L14 8L2 14.5V1.5Z" fill="white"/></svg>
+          </span>
+          <span class="font-ui text-[15px]" style="color:#686D77">Play Demo</span>
+        </button>
+      </div>
+    </div>
+    <div class="relative reveal">
+      <img src="images/hero-traveller.png" alt="Illustration of a traveller with a suitcase and camera, ready for a trip" class="w-full max-w-[560px] mx-auto select-none pointer-events-none">
+    </div>
+  </div>
+</section>
+
+<!-- ============ SERVICES / CATEGORIES ============ -->
+<section id="services" class="section">
+  <div class="container">
+    <div class="text-center max-w-xl mx-auto mb-16 reveal">
+      <p class="eyebrow mb-4">Category</p>
+      <h2 class="text-4xl md:text-5xl font-bold">We Offer Best Services</h2>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6" id="catGrid">
+      <!-- cards injected are static below for content clarity, JS just toggles active state -->
+      <button class="cat-card items-center justify-center text-center rounded-[24px] p-8 reveal" data-cat="0">
+        <span class="service-icon" aria-hidden="true">
+          <img src="images/icon-flights.svg" alt="" class="w-16 h-16 object-contain">
+        </span>
+        <h3 class="cat-title text-lg font-ui font-semibold mb-3" style="color: var(--clr-heading-3)">Best Flights</h3>
+        <p class="cat-desc text-sm leading-relaxed">Fares tracked daily across 400+ airlines, so the price you see is the lowest we've found this week.</p>
+      </button>
+
+      <button class="cat-card items-center justify-center text-center rounded-[24px] p-8 reveal" data-cat="1">
+        <span class="service-icon" aria-hidden="true">
+          <img src="images/icon-weather.svg" alt="" class="w-16 h-16 object-contain">
+        </span>
+        <h3 class="cat-title text-lg font-ui font-semibold mb-3" style="color: var(--clr-heading-3)">Calculated Weather</h3>
+        <p class="cat-desc text-sm leading-relaxed">Hour-by-hour forecasts for your exact destination dates, built right into every itinerary.</p>
+      </button>
+
+      <button class="cat-card items-center justify-center text-center rounded-[24px] p-8 reveal" data-cat="2">
+        <span class="service-icon" aria-hidden="true">
+          <img src="images/icon-events.jpg" alt="" class="w-16 h-16 object-cover rounded-lg">
+        </span>
+        <h3 class="cat-title text-lg font-ui font-semibold mb-3" style="color: var(--clr-heading-3)">Local Events</h3>
+        <p class="cat-desc text-sm leading-relaxed">Festivals, markets and concerts happening exactly when you land — curated, not crowdsourced.</p>
+      </button>
+
+      <button class="cat-card items-center justify-center text-center rounded-[24px] p-8 reveal" data-cat="3">
+        <span class="service-icon" aria-hidden="true">
+          <img src="images/icon-customize.svg" alt="" class="w-16 h-16 object-contain">
+        </span>
+        <h3 class="cat-title text-lg font-ui font-semibold mb-3" style="color: var(--clr-heading-3)">Customization</h3>
+        <p class="cat-desc text-sm leading-relaxed">Swap flights, hotels or activities freely — every trip stays yours to rearrange, right up until you go.</p>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TOP DESTINATIONS ============ -->
+<section id="destinations" class="section" style="background:#FBFAFF">
+  <div class="container">
+    <div class="text-center max-w-xl mx-auto mb-16 reveal">
+      <p class="eyebrow mb-4">Top Selling</p>
+      <h2 class="text-4xl md:text-5xl font-bold">Top Destinations</h2>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+      <article class="dest-card reveal rounded-[24px] overflow-hidden card-shadow bg-white group cursor-pointer">
+        <div class="h-64 overflow-hidden">
+          <img src="images/dest-rome.jpg" alt="Rome, Italy skyline at dusk" class="w-full h-full object-cover">
+        </div>
+        <div class="p-6 flex items-center justify-between">
+          <div>
+            <h3 class="font-ui font-semibold" style="color: var(--clr-heading-3)">Rome, Italy</h3>
+            <p class="text-sm mt-1 flex items-center gap-1.5">
+              <img src="images/icon-pin.svg" alt="" class="w-3.5 h-3.5 inline-block">
+              10 Days Trip
+            </p>
+          </div>
+          <span class="font-ui font-semibold" style="color: var(--clr-heading-3)">$5.42k</span>
+        </div>
+      </article>
+
+      <article class="dest-card reveal rounded-[24px] overflow-hidden card-shadow bg-white group cursor-pointer">
+        <div class="h-64 overflow-hidden">
+          <img src="images/dest-london.jpg" alt="London, UK Big Ben and Westminster" class="w-full h-full object-cover">
+        </div>
+        <div class="p-6 flex items-center justify-between">
+          <div>
+            <h3 class="font-ui font-semibold" style="color: var(--clr-heading-3)">London, UK</h3>
+            <p class="text-sm mt-1 flex items-center gap-1.5">
+              <img src="images/icon-pin.svg" alt="" class="w-3.5 h-3.5 inline-block">
+              12 Days Trip
+            </p>
+          </div>
+          <span class="font-ui font-semibold" style="color: var(--clr-heading-3)">$4.2k</span>
+        </div>
+      </article>
+
+      <article class="dest-card reveal rounded-[24px] overflow-hidden card-shadow bg-white group cursor-pointer sm:col-span-2 lg:col-span-1">
+        <div class="h-64 overflow-hidden">
+          <img src="images/dest-full-europe.jpg" alt="Full Europe multi-city panorama" class="w-full h-full object-cover">
+        </div>
+        <div class="p-6 flex items-center justify-between">
+          <div>
+            <h3 class="font-ui font-semibold" style="color: var(--clr-heading-3)">Full Europe</h3>
+            <p class="text-sm mt-1 flex items-center gap-1.5">
+              <img src="images/icon-pin.svg" alt="" class="w-3.5 h-3.5 inline-block">
+              28 Days Trip
+            </p>
+          </div>
+          <span class="font-ui font-semibold" style="color: var(--clr-heading-3)">$15k</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BOOK A TRIP (3 STEPS) ============ -->
+<section id="booking" class="section">
+  <div class="container grid lg:grid-cols-2 gap-16 items-center">
+    <div class="reveal">
+      <p class="eyebrow mb-4">Easy and Fast</p>
+      <h2 class="text-4xl md:text-5xl font-bold mb-12 leading-tight">Book your next trip<br>in 3 easy steps</h2>
+
+      <ol class="space-y-8">
+        <li class="flex gap-5">
+          <span class="shrink-0 w-12 h-12 rounded-[13px] flex items-center justify-center" style="background: var(--clr-yellow)">
+            <img src="images/icon-destination.svg" alt="" class="w-6 h-6 object-contain">
+          </span>
+          <div>
+            <h3 class="font-ui font-bold mb-1" style="color: var(--clr-heading-3)">Choose Destination</h3>
+            <p class="text-sm leading-relaxed max-w-sm">Browse curated cities and regions, then lock in the one that matches your dates and budget.</p>
+          </div>
+        </li>
+        <li class="flex gap-5">
+          <span class="shrink-0 w-12 h-12 rounded-[13px] flex items-center justify-center" style="background: var(--clr-coral)">
+            <img src="images/icon-payment.svg" alt="" class="w-6 h-6 object-contain">
+          </span>
+          <div>
+            <h3 class="font-ui font-bold mb-1" style="color: var(--clr-heading-3)">Make Payment</h3>
+            <p class="text-sm leading-relaxed max-w-sm">Pay securely in one go or split it — your itinerary is held the moment payment clears.</p>
+          </div>
+        </li>
+        <li class="flex gap-5">
+          <span class="shrink-0 w-12 h-12 rounded-[13px] flex items-center justify-center" style="background: var(--clr-teal)">
+            <img src="images/icon-taxi.svg" alt="" class="w-6 h-6 object-contain">
+          </span>
+          <div>
+            <h3 class="font-ui font-bold mb-1" style="color: var(--clr-heading-3)">Reach Airport on Selected Date</h3>
+            <p class="text-sm leading-relaxed max-w-sm">Get your boarding pass and gate reminders sent straight to your phone — just show up.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+
+    <div class="relative reveal">
+      <div class="rounded-[26px] card-shadow bg-white p-6 max-w-sm mx-auto">
+        <div class="rounded-[20px] overflow-hidden h-40 mb-5">
+          <img src="images/trip-greece.jpg" alt="Preview of a trip to Greece" class="w-full h-full object-cover">
+        </div>
+        <div class="flex items-center justify-between mb-1">
+          <h4 class="font-ui font-medium" style="color:#080809">Trip To Greece</h4>
+          <div class="flex items-center gap-2">
+            <span class="trip-meta-badge" aria-label="Like this trip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20s-6.5-4.35-8.2-8.1A4.8 4.8 0 0 1 8.5 4.7c1.6 0 2.8.9 3.5 2.2.7-1.3 1.9-2.2 3.5-2.2a4.8 4.8 0 0 1 4.7 7.2C18.5 15.65 12 20 12 20Z"/>
+              </svg>
+            </span>
+            <span class="trip-meta-badge" aria-label="Profile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/>
+                <path d="M5 20a7 7 0 0 1 14 0"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-sm mb-4" style="color:#84829A">
+          <span>14–29 June</span>
+          <span>by Robbin Joseph</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-sm" style="color:#84829A">24 people going</span>
+          <div class="flex -space-x-2">
+            <span class="w-7 h-7 rounded-full border-2 border-white" style="background: var(--clr-purple)"></span>
+            <span class="w-7 h-7 rounded-full border-2 border-white" style="background: var(--clr-coral)"></span>
+            <span class="w-7 h-7 rounded-full border-2 border-white" style="background: var(--clr-yellow)"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hidden md:block absolute -right-6 -bottom-10 rounded-[18px] card-shadow bg-white p-5 w-60">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <p class="text-xs" style="color:#84829A">Ongoing</p>
+            <h4 class="font-ui font-medium text-sm" style="color:#080809">Trip to Rome</h4>
+          </div>
+          <span class="w-11 h-11 rounded-full" style="background: var(--clr-lavender)"></span>
+        </div>
+        <div class="h-1.5 rounded-full mb-2" style="background: var(--clr-track)">
+          <div class="h-1.5 rounded-full" style="width:46%; background: var(--clr-purple)"></div>
+        </div>
+        <p class="text-xs font-ui"><span style="color:var(--clr-purple)" class="font-semibold">40%</span> completed</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TESTIMONIALS ============ -->
+<section id="testimonials" class="section" style="background:#FBFAFF">
+  <div class="container">
+    <div class="grid lg:grid-cols-[1fr_1.15fr] gap-12 lg:gap-16 items-start">
+      <div class="max-w-xl reveal lg:pt-4">
+        <p class="eyebrow mb-4">Testimonials</p>
+        <h2 class="text-4xl md:text-5xl font-bold text-left">What people say<br>about us.</h2>
+      </div>
+
+      <div class="relative reveal">
+        <div class="flex items-start gap-4">
+          <div class="overflow-hidden rounded-[24px] max-w-[560px] w-full">
+            <div id="testiTrack" class="relative">
+              <div class="testimonial-slide w-full px-1 py-2">
+                <div class="card-shadow bg-white rounded-[24px] p-8 md:p-10">
+                  <p class="text-lg leading-relaxed mb-8">"Booking through Voyage cut our planning time in half. Every recommendation felt handpicked, not auto-generated — we actually used every single suggestion."</p>
+                  <div class="flex items-center gap-4">
+                    <span class="w-14 h-14 rounded-full overflow-hidden flex items-center justify-center" style="background: var(--clr-purple); color:white">
+                      <img src="images/avatar-mike.png" alt="Mike Taylor" class="w-full h-full object-cover">
+                    </span>
+                    <div>
+                      <p class="font-ui font-semibold" style="color: var(--clr-heading-3)">Mike Taylor</p>
+                      <p class="text-sm">Lahore, Pakistan</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="testimonial-slide hidden w-full px-1 py-2">
+                <div class="card-shadow bg-white rounded-[24px] p-8 md:p-10">
+                  <p class="text-lg leading-relaxed mb-8">"As someone who travels for work weekly, the flight tracking alone paid for the subscription in the first month. Support answers in minutes, not days."</p>
+                  <div class="flex items-center gap-4">
+                    <span class="w-14 h-14 rounded-full flex items-center justify-center" style="background: var(--clr-coral); color:white">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7">
+                        <path d="M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/>
+                        <path d="M5 20a7 7 0 0 1 14 0"/>
+                      </svg>
+                    </span>
+                    <div>
+                      <p class="font-ui font-semibold" style="color: var(--clr-heading-3)">Chris Thomas</p>
+                      <p class="text-sm">CEO of Red Button</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="testimonial-slide hidden w-full px-1 py-2">
+                <div class="card-shadow bg-white rounded-[24px] p-8 md:p-10">
+                  <p class="text-lg leading-relaxed mb-8">"Our family of five booked a 3-country trip without a single phone call. The itinerary just made sense — flights, transfers, and hotels lined up automatically."</p>
+                  <div class="flex items-center gap-4">
+                    <span class="w-14 h-14 rounded-full flex items-center justify-center" style="background: var(--clr-yellow); color:white">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7">
+                        <path d="M12 12a3.5 3.5 0 1 0 0-7 3.5 0 0 0 0 7Z"/>
+                        <path d="M5 20a7 7 0 0 1 14 0"/>
+                      </svg>
+                    </span>
+                    <div>
+                      <p class="font-ui font-semibold" style="color: var(--clr-heading-3)">Sara Whitfield</p>
+                      <p class="text-sm">Austin, USA</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="flex flex-col items-center gap-2" id="testiDots"></div>
+            <div class="flex flex-col gap-3">
+              <button id="testiPrev" aria-label="Previous testimonial" class="w-11 h-11 rounded-full bg-white card-shadow flex items-center justify-center hover:scale-105 transition">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--clr-heading-3)" stroke-width="2"><path d="M18 15l-6-6-6 6"/></svg>
+              </button>
+              <button id="testiNext" aria-label="Next testimonial" class="w-11 h-11 rounded-full bg-white card-shadow flex items-center justify-center hover:scale-105 transition">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--clr-heading-3)" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PARTNER LOGOS (marquee) ============ -->
+<section class="py-16 border-y" style="border-color: var(--clr-border)">
+  <div class="overflow-hidden">
+    <div class="marquee-track flex items-center gap-20 w-max font-ui font-bold text-2xl" style="color:#C7C9D9">
+      <span>Skyscanner</span><span>Booking.com</span><span>Expedia</span><span>Airbnb</span><span>Trip.com</span><span>Kayak</span>
+      <span>Skyscanner</span><span>Booking.com</span><span>Expedia</span><span>Airbnb</span><span>Trip.com</span><span>Kayak</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SUBSCRIBE ============ -->
+<section id="subscribe" class="section">
+  <div class="container">
+    <div class="relative rounded-[28px] overflow-hidden px-8 py-16 text-center" style="background: linear-gradient(135deg, var(--clr-heading-1), #2C3576)">
+      <div class="absolute -top-16 -left-16 w-64 h-64 rounded-full opacity-20 blur-3xl" style="background: var(--clr-coral)"></div>
+      <div class="absolute -bottom-20 -right-10 w-72 h-72 rounded-full opacity-20 blur-3xl" style="background: var(--clr-purple)"></div>
+
+      <h2 class="relative text-white text-3xl md:text-4xl font-bold max-w-xl mx-auto mb-10 leading-snug">Subscribe to get information, latest news and other interesting offers about Voyage</h2>
+
+      <form id="subscribeForm" class="relative flex flex-col sm:flex-row gap-3 max-w-lg mx-auto" novalidate>
+        <label for="subEmail" class="sr-only">Email address</label>
+        <input id="subEmail" type="email" required placeholder="Your email" class="flex-1 rounded-[10px] px-5 py-4 text-sm font-ui outline-none" style="color: var(--clr-heading-2)">
+        <button type="submit" class="rounded-[10px] px-8 py-4 font-ui font-semibold text-white shrink-0 transition hover:brightness-105" style="background: linear-gradient(to bottom, #FF946D, #FF7D68)">Subscribe</button>
+      </form>
+      <p id="subMsg" class="relative mt-4 text-sm font-ui h-5" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="pt-20 pb-10" style="background:#FBFAFF">
+  <div class="container grid md:grid-cols-[1.4fr_2fr_1fr] gap-12 mb-16">
+    <div>
+      <p class="display text-3xl font-bold mb-4" style="color: var(--clr-heading-1)">Voyage.</p>
+      <p class="text-sm max-w-xs leading-relaxed">Book your trip in minutes, get full control for much longer.</p>
+      <div class="flex gap-3 mt-6">
+        <a href="#" aria-label="Instagram" class="w-10 h-10 flex items-center justify-center">
+          <img src="images/twitter-icon.svg" alt="" class="w-full h-full object-contain">
+        </a>
+        <a href="#" aria-label="Social" class="w-10 h-10 flex items-center justify-center">
+          <img src="images/fb-icon.svg" alt="" class="w-full h-full object-contain">
+        </a>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-6 font-ui text-sm">
+      <div>
+        <p class="font-bold mb-4" style="color:#080809">Company</p>
+        <ul class="space-y-3">
+          <li><a href="#" class="hover:text-[var(--clr-coral)]">About</a></li>
+          <li><a href="#" class="hover:text-[var(--clr-coral)]">Careers</a></li>
+          <li><a href="#" class="hover:text-[var(--clr-coral)]">Mobile</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="font-bold mb-4" style="color:#080809">Contact</p>
+        <ul class="space-y-3">
+          <li><a href="#" class="hover:text-[var(--clr-coral)]">Help/FAQ</a></li>
+          <li><a href="#" class="hover:text-[var(--clr-coral)]">Press</a></li>
+          <li><a href="#" class="hover:text-[var(--clr-coral)]">Affiliates</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="font-bold mb-4" style="color:#080809">More</p>
+        <ul class="space-y-3">
+          <li><a href="#" class="hover:text-[var(--clr-coral)]">Airline fees</a></li>
+          <li><a href="#" class="hover:text-[var(--clr-coral)]">Airlines</a></li>
+          <li><a href="#" class="hover:text-[var(--clr-coral)]">Low fare tips</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div>
+      <p class="font-ui font-medium mb-4">Discover our app</p>
+      <div class="flex flex-col gap-3">
+        <a href="#" class="app-badge app-badge--play">
+          <img src="images/play-store.webp" alt="Get it on Google Play" class="w-6 h-6 object-contain">
+          <span>
+            <span class="label block">GET IT ON</span>
+            <span class="title block">Google Play</span>
+          </span>
+        </a>
+        <a href="#" class="app-badge app-badge--apple">
+          <img src="images/apple-logo.svg" alt="" class="w-6 h-6 object-contain">
+          <span>
+            <span class="label block">Download on the</span>
+            <span class="title block">App Store</span>
+          </span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="container pt-8 border-t text-xs font-ui" style="border-color: var(--clr-border)">
+    All rights reserved @ voyage.co
+  </div>
+</footer>
+
+<button id="toTop" aria-label="Back to top" class="fixed bottom-6 right-6 w-12 h-12 rounded-full text-white flex items-center justify-center shadow-lg opacity-0 pointer-events-none z-40" style="background: var(--clr-heading-1)">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script>
+  // ---------- Mobile menu ----------
+  const menuBtn = document.getElementById('menuBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+  menuBtn.addEventListener('click', () => {
+    const isOpen = mobileMenu.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', String(isOpen));
+  });
+  mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    mobileMenu.classList.remove('open');
+    menuBtn.setAttribute('aria-expanded', 'false');
+  }));
+
+
+  // ---------- Sticky nav shadow ----------
+  const nav = document.getElementById('siteNav');
+  const setNavState = () => {
+    if (window.scrollY > 20) {
+      nav.classList.add('bg-white/90', 'backdrop-blur', 'shadow-sm');
+    } else {
+      nav.classList.remove('bg-white/90', 'backdrop-blur', 'shadow-sm');
+    }
+  };
+  setNavState();
+  window.addEventListener('scroll', setNavState, { passive: true });
+
+  // ---------- Back to top ----------
+  const toTop = document.getElementById('toTop');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 600) {
+      toTop.style.opacity = '1'; toTop.style.pointerEvents = 'auto';
+    } else {
+      toTop.style.opacity = '0'; toTop.style.pointerEvents = 'none';
+    }
+  }, { passive: true });
+  toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  // ---------- Reveal on scroll ----------
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+
+  // ---------- Testimonial carousel ----------
+  const track = document.getElementById('testiTrack');
+  const slides = Array.from(track.querySelectorAll('.testimonial-slide'));
+  const dotsWrap = document.getElementById('testiDots');
+  let current = 0;
+  for (let i = 0; i < slides.length; i++) {
+    const d = document.createElement('button');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.setAttribute('aria-label', 'Go to testimonial ' + (i + 1));
+    d.addEventListener('click', () => goTo(i));
+    dotsWrap.appendChild(d);
+  }
+  function goTo(i) {
+    current = (i + slides.length) % slides.length;
+    slides.forEach((slide, idx) => slide.classList.toggle('hidden', idx !== current));
+    [...dotsWrap.children].forEach((d, idx) => d.classList.toggle('active', idx === current));
+  }
+  document.getElementById('testiPrev').addEventListener('click', () => goTo(current - 1));
+  document.getElementById('testiNext').addEventListener('click', () => goTo(current + 1));
+  let autoplay = setInterval(() => goTo(current + 1), 6000);
+  [document.getElementById('testiPrev'), document.getElementById('testiNext'), ...dotsWrap.children].forEach(el => {
+    el.addEventListener('click', () => { clearInterval(autoplay); autoplay = setInterval(() => goTo(current + 1), 6000); });
+  });
+
+  // ---------- Subscribe form ----------
+  const form = document.getElementById('subscribeForm');
+  const msg = document.getElementById('subMsg');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = document.getElementById('subEmail').value.trim();
+    const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    if (!valid) {
+      msg.textContent = 'Enter a valid email to subscribe.';
+      msg.style.color = '#FFB4A8';
+      return;
+    }
+    msg.textContent = "You're subscribed — welcome to Voyage!";
+    msg.style.color = '#B7F7C8';
+    form.reset();
+  });
+
+  // ---------- Hero buttons ----------
+  document.getElementById('findOutMoreBtn').addEventListener('click', () => {
+    document.getElementById('services').scrollIntoView({ behavior: 'smooth' });
+  });
+  document.getElementById('playDemoBtn').addEventListener('click', () => {
+    document.getElementById('testimonials').scrollIntoView({ behavior: 'smooth' });
+  });
+
+  // ---------- Active nav link on scroll ----------
+  const sections = ['services', 'destinations', 'booking', 'testimonials'].map(id => document.getElementById(id));
+  const navLinks = document.querySelectorAll('.nav-link');
+  const navObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + id));
+      }
+    });
+  }, { rootMargin: '-40% 0px -50% 0px' });
+  sections.forEach(s => s && navObserver.observe(s));
+</script>
+</body>
+</html>
